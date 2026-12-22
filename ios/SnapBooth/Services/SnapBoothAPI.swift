@@ -136,6 +136,34 @@ final class SnapBoothAPI: ObservableObject {
         return decoded
     }
 
+    func submitLead(
+        eventId: String,
+        name: String?,
+        email: String?,
+        phone: String?,
+        company: String?,
+        consented: Bool
+    ) async throws {
+        guard let url = URL(string: "\(baseURLString)/api/leads") else { throw APIError.invalidURL }
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        var payload: [String: Any] = [
+            "eventId": eventId,
+            "consented": consented
+        ]
+        if let name { payload["name"] = name }
+        if let email { payload["email"] = email }
+        if let phone { payload["phone"] = phone }
+        if let company { payload["company"] = company }
+
+        req.httpBody = try JSONSerialization.data(withJSONObject: payload)
+        let (data, response) = try await session.data(for: req)
+        try validate(response: response, data: data)
+        LogStore.shared.log("Lead submitted for event \(eventId)")
+    }
+
     private func validate(response: URLResponse, data: Data) throws {
         guard let http = response as? HTTPURLResponse else { return }
         if http.statusCode == 401 { throw APIError.unauthorized }

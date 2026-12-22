@@ -53,8 +53,11 @@ final class BoothExperienceConfig: ObservableObject {
     @Published var showFrameOverlayOnLiveView: Bool = true
     @Published var autoResetSeconds: Int = 45
 
-    // Print Layout
+    // Print Layout & AI Green Screen
     @Published var printLayout: PrintLayoutPreset = .fourBySix
+    @Published var showDateOnPrint: Bool = true
+    @Published var virtualBackdrop: VirtualBackdrop = .none
+    @Published var requireLeadCapture: Bool = false
 
     // Sharing Options
     @Published var enablePrint: Bool = true

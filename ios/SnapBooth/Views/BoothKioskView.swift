@@ -30,6 +30,8 @@ struct BoothKioskView: View {
     @State private var showOperatorHub = false
     @State private var showShareSheet = false
     @State private var showQRModal = false
+    @State private var showLeadCapture = false
+    @State private var generatedGIFURL: URL?
     @State private var uploadedURL: String?
     @State private var statusBanner: String?
 
@@ -100,12 +102,23 @@ struct BoothKioskView: View {
             )
         }
         .sheet(isPresented: $showShareSheet) {
-            if let composedImage {
+            if let gifURL = generatedGIFURL {
+                ShareSheet(items: [gifURL])
+            } else if let composedImage {
                 ShareSheet(items: [composedImage])
             }
         }
         .sheet(isPresented: $showQRModal) {
             qrModalSheet
+        }
+        .sheet(isPresented: $showLeadCapture) {
+            LeadCaptureSheet(
+                eventId: activeEvent.id,
+                modeTitle: selectedMode.title,
+                api: api
+            ) { msg in
+                showTemporaryBanner(msg)
+            }
         }
     }
 
@@ -391,14 +404,14 @@ struct BoothKioskView: View {
                                     title: "Email",
                                     systemImage: "envelope.fill",
                                     tint: .blue
-                                ) { showShareSheet = true }
+                                ) { showLeadCapture = true }
                             }
                             if config.enableSMS {
                                 shareTile(
                                     title: "SMS",
                                     systemImage: "message.fill",
                                     tint: .green
-                                ) { showShareSheet = true }
+                                ) { showLeadCapture = true }
                             }
                             if config.enableAirDrop {
                                 shareTile(
@@ -500,6 +513,7 @@ struct BoothKioskView: View {
     private func beginCaptureSession() {
         rawShots = []
         uploadedURL = nil
+        generatedGIFURL = nil
         activeSessionID = nil
         selectedFilter = .natural
         currentShotIndex = 0
@@ -509,7 +523,7 @@ struct BoothKioskView: View {
 
     private func runCountdownAndCapture() {
         Task {
-            let totalShots = selectedMode.shotCount
+            let totalShots = (selectedMode == .boomerang) ? 3 : selectedMode.shotCount
             for shot in 0..<totalShots {
                 currentShotIndex = shot
                 for sec in stride(from: config.countdownSeconds, through: 1, by: -1) {
@@ -526,12 +540,28 @@ struct BoothKioskView: View {
                 withAnimation(.easeIn(duration: 0.2)) { flashOpacity = 0 }
 
                 do {
-                    let image = try await camera.capturePhoto()
+                    var image = try await camera.capturePhoto()
+                    if config.virtualBackdrop != .none {
+                        image = await BackgroundRemover.replaceBackground(in: image, with: config.virtualBackdrop)
+                    }
                     rawShots.append(image)
                 } catch {
                     showTemporaryBanner(error.localizedDescription)
                     resetToAttract()
                     return
+                }
+            }
+
+            if selectedMode == .gif || selectedMode == .boomerang {
+                if let gifData = AnimatedMediaGenerator.createGIFData(
+                    from: rawShots,
+                    frameDelay: selectedMode == .boomerang ? 0.18 : 0.35,
+                    isBoomerang: selectedMode == .boomerang
+                ) {
+                    generatedGIFURL = AnimatedMediaGenerator.writeTemporaryGIF(
+                        data: gifData,
+                        prefix: selectedMode.rawValue
+                    )
                 }
             }
 

@@ -317,7 +317,7 @@ struct EventDashboardView: View {
         case .captureSettings:
             CaptureSettingsSheet(config: config)
         case .printLayout:
-            PrintLayoutSettingsSheet(config: config)
+            TemplateBuilderView(config: config, activeEvent: $activeEvent)
         case .sharing:
             SharingSettingsSheet(config: config)
         case .camera:
