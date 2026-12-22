@@ -28,42 +28,42 @@ try {
 const AI_STYLES = {
 
   cover_story: {
-    name: 'Cover Story',
+    name: 'Met Gala Red Carpet',
     category: 'Red Carpet',
-    prompt: 'Transform the person into a high-profile celebrity walking an exclusive red carpet event wearing a tailored bespoke black velvet tuxedo with satin peak lapels and silk bowtie (or elegant haute couture evening gown), surrounded by paparazzi photographers with flashing camera strobe lights and a sleek black luxury limousine. Photorealistic 35mm flash photography with authentic skin texture and natural lighting. Preserve the person exact face, smile, eyes, and likeness.',
-    negativePrompt: 'ugly, deformed, cartoon, plastic, distorted face, blurry, bad hands',
+    prompt: 'Transform the person into a high-fashion icon arriving at the Met Gala red carpet, wearing an avant-garde bespoke black velvet tuxedo with satin lapels (or haute couture evening gown), surrounded by intense paparazzi flash photography, red velvet carpet, and dramatic architectural museum backdrop. High-contrast luxury editorial photography. Preserve the person exact face, smile, eyes, and facial likeness.',
+    negativePrompt: 'casual clothes, ugly, deformed face, cartoon, blurry, low quality, bad hands',
     strength: 0.82,
   },
 
   sakura_rush: {
     name: 'Sakura Rush',
     category: 'Cinematic',
-    prompt: 'Transform the person into a joyful cinematic portrait in front of Mount Fuji with blooming pink cherry blossom trees (Sakura), warm golden spring daylight, soft cinematic breeze. Photorealistic 35mm film photography. Preserve the person exact face, smile, and likeness.',
-    negativePrompt: 'ugly, deformed, cartoon, flat, blurry',
+    prompt: 'Transform the person into a joyful cinematic spring portrait in Japan with blooming pink cherry blossom trees (Sakura) and snow-capped Mount Fuji in the background, soft warm morning daylight, floating sakura petals in the gentle breeze, 35mm film photography. Preserve the person exact face, smile, and likeness.',
+    negativePrompt: 'ugly, deformed, dark, winter snowstorm, flat, blurry, cartoon',
     strength: 0.80,
   },
 
   glamour_art_deco: {
-    name: 'Glamour Art Deco',
+    name: '1920s Great Gatsby',
     category: 'Gala',
-    prompt: 'Transform the person into a 1920s Great Gatsby luxury Art Deco grand ballroom gala portrait, golden sequined evening attire, sparkling crystal chandeliers, champagne glasses, warm amber party glow. Preserve the person exact face, smile, and likeness.',
-    negativePrompt: 'ugly, deformed, cartoon, modern, casual',
+    prompt: 'Transform the person into a 1920s Great Gatsby luxury Art Deco grand ballroom gala portrait, golden sequined evening attire or vintage black tuxedo with bow tie, sparkling crystal chandeliers, champagne fountains, warm amber party glow, jazz age celebration. Preserve the person exact face, smile, and likeness.',
+    negativePrompt: 'modern, casual, sportswear, ugly, deformed, flat lighting, blurry',
     strength: 0.82,
   },
 
   timeless_paris: {
     name: 'Timeless Paris',
     category: 'Romantic',
-    prompt: 'Transform the person into a classic editorial fashion portrait in Paris with the Eiffel Tower in the background, posing beside a vintage European convertible car during golden hour, wearing elegant tailored coats. Preserve the person exact face, smile, and likeness.',
-    negativePrompt: 'ugly, deformed, cartoon, blurry, flat',
+    prompt: 'Transform the person into a romantic cinematic portrait in Paris standing on a stone bridge over the Seine River with the Eiffel Tower in the golden hour sunset background, wearing an elegant tailored cashmere trench coat, warm golden Parisian light. Preserve the person exact face, smile, and likeness.',
+    negativePrompt: 'ugly, deformed, rain, dark, casual, blurry, distorted face, low quality',
     strength: 0.80,
   },
 
   royal_india: {
-    name: 'Royal India',
+    name: 'Royal Rajasthan Palace',
     category: 'Royalty',
-    prompt: 'Transform the person into Indian royalty seated in a grand Rajasthan palace court with carved marble arches, golden floral mandap, wearing a magnificent ruby red and gold embroidered velvet royal sherwani (or lehenga) with layered pearls. Preserve the person exact face, smile, and likeness.',
-    negativePrompt: 'ugly, deformed, modern, western, casual, flat',
+    prompt: 'Transform the person into Indian royalty seated in a grand Rajasthan heritage palace courtyard, intricate carved marble arches, golden floral mandap, wearing a magnificent ruby red and gold zardozi embroidered royal velvet sherwani (or designer bridal lehenga) with layered pearl necklaces and royal emerald brooch. Warm golden candlelight, authentic 35mm film portrait with natural skin texture and cinematic depth of field. Preserve the person exact face, smile, eyes, skin tone, and facial likeness.',
+    negativePrompt: 'ugly, deformed, modern, western casual, plastic skin, distorted face, extra fingers, cartoon, blurry, low resolution',
     strength: 0.84,
   },
 
@@ -84,10 +84,10 @@ const AI_STYLES = {
   },
 
   zootography_panda: {
-    name: 'Zootography Panda Hug',
+    name: '3D Pixar Panda Hug',
     category: 'Zootography',
-    prompt: 'Transform the person into a cheerful 3D Pixar Disney animated character happily hugging a giant adorable fluffy giant panda with playful baby pandas in a misty bamboo forest, soft lighting and rich fur textures. Preserve the person face, smile, and likeness.',
-    negativePrompt: 'ugly, deformed, photorealistic, flat, scary',
+    prompt: 'Transform the person into a heartwarming 3D Disney Pixar animated explorer character happily hugging a giant adorable fluffy smiling panda cub in a misty green bamboo forest, soft warm sunbeams, subsurface skin scattering, rich fur texture, playful cinematic animated lighting. Preserve the person facial features and cheerful smile in the animated character.',
+    negativePrompt: 'photorealistic, scary, realistic animal, creepy, ugly, deformed, flat, dark',
     strength: 0.85,
   },
 
@@ -108,18 +108,18 @@ const AI_STYLES = {
   },
 
   bollywood: {
-    name: 'Bollywood Hero',
+    name: 'Bollywood Sangeet Hero',
     category: 'Cinema',
-    prompt: 'Transform this into a blockbuster Bollywood cinema hero portrait with dramatic golden hour rim lighting, windblown hair, luxury formal attire, and cinematic film depth.',
-    negativePrompt: 'blurry, cartoon, flat, distorted face',
+    prompt: 'Transform the person into a dazzling Bollywood superstar performing at a high-energy Sangeet night, wearing shimmering mirror-work designer festive attire, surrounded by golden sparklers, dramatic warm stage rim lighting, confetti, and celebratory palace backdrop. Blockbuster cinematic film color grading. Preserve the person exact face, smile, and facial likeness.',
+    negativePrompt: 'ugly, distorted, blurry, dull lighting, western casual, low resolution, deformed limbs',
     strength: 0.78,
   },
 
   cyberpunk: {
-    name: 'Cyberpunk',
+    name: 'Cyberpunk 2099',
     emoji: '🌆',
-    prompt: 'Transform this into a Blade Runner cyberpunk portrait with electric neon rim lighting, rain-soaked megacity backdrop, and glowing holographic effects.',
-    negativePrompt: 'daytime, natural light, cartoon, anime',
+    prompt: 'Transform the person into a sleek cyberpunk visionary in a futuristic neon megacity, wearing a matte black cybernetic high-collar coat with subtle glowing cyan fiber-optic accents, rain-slicked glass reflections, holographic user interface floating in mid-air, purple and teal rim lighting. Blade Runner aesthetic. Preserve the person exact face, smile, and facial likeness.',
+    negativePrompt: 'daytime, rustic, vintage, ugly, deformed face, blurry, low resolution, bad hands',
     strength: 0.82,
   },
 
