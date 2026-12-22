@@ -439,7 +439,7 @@ struct BoothKioskView: View {
 
             Spacer()
         }
-        .background(.black.opacity(0.82).ignoresSafeArea())
+        .background { Color.black.opacity(0.82).ignoresSafeArea() }
     }
 
     private func shareTile(title: String, systemImage: String, tint: Color, action: @escaping () -> Void) -> some View {

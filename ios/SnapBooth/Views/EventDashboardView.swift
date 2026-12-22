@@ -526,13 +526,15 @@ private struct PrinterHardwareSheet: View {
                             .autocorrectionDisabled()
                     }
                 }
-                Section("Print Options") {
+                Section {
                     Stepper("Copies per print: \(printer.copiesPerPrint)", value: $printer.copiesPerPrint, in: 1...5)
                     HStack {
                         Text("Last Status")
                         Spacer()
                         Text(printer.lastPrintStatus).foregroundStyle(.secondary)
                     }
+                } header: {
+                    Text("Print Options")
                 } footer: {
                     Text("AirPrint works directly with AirPrint printers and DNP WPS Pro. Use Local DNP Bridge for USB-connected DNP printers inside the booth.")
                 }
