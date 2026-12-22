@@ -2,19 +2,43 @@ let sharp;
 try { sharp = require('sharp'); } catch(e) { console.error('[service] sharp load failed:', e.message); }
 // Note: all image compositing uses sharp + inline SVG strings, no canvas package needed
 
+async function fetchImageBuffer(url) {
+  if (!url || typeof url !== 'string') return null;
+  if (url.startsWith('data:image/')) {
+    const base64 = url.replace(/^data:image\/\w+;base64,/, '');
+    return Buffer.from(base64, 'base64');
+  }
+  if (!url.startsWith('http://') && !url.startsWith('https://')) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const arr = await res.arrayBuffer();
+    return Buffer.from(arr);
+  } catch (err) {
+    console.warn('[imageProcessor] Asset fetch skipped:', err.message);
+    return null;
+  }
+}
+
 /**
- * Apply event branding overlay to an image
- * @param {Buffer} photoBuffer - Original photo
+ * Apply event branding overlay (custom PNG frame, couple names, dates, corporate logo) to an image
+ * @param {Buffer} photoBuffer - Original or AI-generated photo
  * @param {Object} branding - Event branding config from DB
  * @returns {Buffer} Branded image buffer
  */
 async function applyBrandingOverlay(photoBuffer, branding = {}) {
+  if (!sharp || !photoBuffer) return photoBuffer;
+
   const {
     overlayText = '',
     logoUrl = null,
+    frameUrl = null,
     primaryColor = '#ffffff',
-    secondaryColor = '#000000',
+    secondaryColor = '#0f172a',
     footerText = '',
+    templateNames = '',
+    templateHeadline = '',
+    templateDate = '',
     showDate = true,
     template = 'classic', // classic | polaroid (strip is handled by createStrip)
     eventName = 'SnapBooth',
@@ -22,7 +46,8 @@ async function applyBrandingOverlay(photoBuffer, branding = {}) {
 
   const photo = sharp(photoBuffer);
   const metadata = await photo.metadata();
-  const { width, height } = metadata;
+  const width = metadata.width || 1024;
+  const height = metadata.height || 1024;
 
   const overlays = [];
 
@@ -30,7 +55,8 @@ async function applyBrandingOverlay(photoBuffer, branding = {}) {
   if (template === 'polaroid') {
     const borderSide = Math.round(width * 0.05);
     const borderBottom = Math.round(width * 0.22);  // bigger bottom for caption
-    const captionText = footerText || eventName || 'SnapBooth';
+    const captionText = templateNames || footerText || templateHeadline || eventName || 'SnapBooth';
+    const dateDisplay = templateDate || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     const newWidth  = width  + borderSide * 2;
     const newHeight = height + borderSide + borderBottom;
 
@@ -65,7 +91,7 @@ async function applyBrandingOverlay(photoBuffer, branding = {}) {
         font-family="Arial, sans-serif"
         font-size="${Math.round(borderBottom * 0.16)}px"
         fill="#aaa"
-      >${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</text>
+      >${escapeXml(dateDisplay)}</text>
     </svg>`);
 
     const final = await sharp(withBorder)
@@ -76,37 +102,91 @@ async function applyBrandingOverlay(photoBuffer, branding = {}) {
     return final;
   }
 
-  // Footer bar overlay (classic template)
-  if (footerText || showDate) {
-    const footerHeight = Math.round(height * 0.08);
-    const dateStr = showDate ? new Date().toLocaleDateString('en-US', {
-      month: 'long', day: 'numeric', year: 'numeric'
-    }) : '';
-    const displayText = footerText || dateStr;
+  // 1. Custom Transparent PNG Frame Overlay (from Admin Design Hub)
+  if (frameUrl) {
+    const frameBuf = await fetchImageBuffer(frameUrl);
+    if (frameBuf) {
+      try {
+        const resizedFrame = await sharp(frameBuf)
+          .resize(width, height, { fit: 'fill' })
+          .png()
+          .toBuffer();
+        overlays.push({ input: resizedFrame, top: 0, left: 0 });
+      } catch (e) {
+        console.warn('[imageProcessor] Custom frame composite skipped:', e.message);
+      }
+    }
+  }
+
+  // 2. Corporate / Event Logo Overlay (top-right corner)
+  if (logoUrl) {
+    const logoBuf = await fetchImageBuffer(logoUrl);
+    if (logoBuf) {
+      try {
+        const logoMaxW = Math.max(64, Math.round(width * 0.16));
+        const logoMaxH = Math.max(48, Math.round(height * 0.10));
+        const resizedLogo = await sharp(logoBuf)
+          .resize(logoMaxW, logoMaxH, { fit: 'inside', withoutEnlargement: true })
+          .png()
+          .toBuffer();
+        const logoMeta = await sharp(resizedLogo).metadata();
+        const pad = Math.round(width * 0.03);
+        overlays.push({
+          input: resizedLogo,
+          top: pad,
+          left: Math.max(pad, width - (logoMeta.width || logoMaxW) - pad),
+        });
+      } catch (e) {
+        console.warn('[imageProcessor] Logo composite skipped:', e.message);
+      }
+    }
+  }
+
+  // 3. Branded Border + Footer (Couple Names / Event Name / Date) when no full custom PNG frame replaces it
+  const primaryCaption = (templateNames || footerText || templateHeadline || '').trim();
+  const dateStr = (templateDate || (showDate ? new Date().toLocaleDateString('en-US', {
+    month: 'long', day: 'numeric', year: 'numeric'
+  }) : '')).trim();
+
+  if (!frameUrl && (primaryCaption || dateStr)) {
+    const footerHeight = Math.round(height * 0.09);
+    const displayText = primaryCaption || dateStr;
+    const subText = primaryCaption && dateStr ? dateStr : '';
+    const borderStroke = Math.max(4, Math.round(width * 0.008));
+
+    // Subtle inner branded border
+    if (primaryCaption) {
+      const svgBorder = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <rect x="${borderStroke / 2}" y="${borderStroke / 2}" width="${width - borderStroke}" height="${height - borderStroke}"
+          fill="none" stroke="${primaryColor}" stroke-width="${borderStroke}" opacity="0.85" />
+      </svg>`;
+      overlays.push({ input: Buffer.from(svgBorder), top: 0, left: 0 });
+    }
 
     const svgFooter = `
       <svg width="${width}" height="${footerHeight}" xmlns="http://www.w3.org/2000/svg">
-        <rect width="${width}" height="${footerHeight}" fill="${primaryColor}" opacity="0.88"/>
+        <rect width="${width}" height="${footerHeight}" fill="${primaryColor}" opacity="0.90"/>
         <text 
           x="${width / 2}" 
-          y="${footerHeight * 0.65}" 
+          y="${subText ? footerHeight * 0.42 : footerHeight * 0.55}" 
           text-anchor="middle" 
           dominant-baseline="middle"
-          font-family="Arial, sans-serif" 
-          font-size="${Math.round(footerHeight * 0.45)}px"
+          font-family="Georgia, Arial, sans-serif" 
+          font-size="${Math.round(footerHeight * (subText ? 0.36 : 0.42))}px"
           fill="${secondaryColor}"
           font-weight="bold"
         >${escapeXml(displayText)}</text>
-        ${dateStr && footerText ? `
+        ${subText ? `
         <text 
           x="${width / 2}" 
-          y="${footerHeight * 0.85}" 
+          y="${footerHeight * 0.76}" 
           text-anchor="middle"
+          dominant-baseline="middle"
           font-family="Arial, sans-serif" 
-          font-size="${Math.round(footerHeight * 0.28)}px"
+          font-size="${Math.round(footerHeight * 0.24)}px"
           fill="${secondaryColor}"
-          opacity="0.75"
-        >${escapeXml(dateStr)}</text>` : ''}
+          opacity="0.82"
+        >${escapeXml(subText)}</text>` : ''}
       </svg>`;
 
     overlays.push({
@@ -116,7 +196,7 @@ async function applyBrandingOverlay(photoBuffer, branding = {}) {
     });
   }
 
-  // Watermark / event name overlay (top left)
+  // 4. Watermark / event name overlay (top left)
   if (overlayText) {
     const svgWatermark = `
       <svg width="${width}" height="60" xmlns="http://www.w3.org/2000/svg">

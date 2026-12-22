@@ -48,7 +48,7 @@ const CURATED_STYLES: StyleItem[] = [
     gradient: 'linear-gradient(135deg, #78350f, #b45309, #d97706)',
     accentColor: '#f59e0b',
     badge: 'Wedding Favorite',
-    preview_image_url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=400&q=80',
+    preview_image_url: '/themes/royal_india.jpg',
   },
   {
     key: 'bollywood',
@@ -58,7 +58,7 @@ const CURATED_STYLES: StyleItem[] = [
     gradient: 'linear-gradient(135deg, #1e1b4b, #312e81, #4f46e5)',
     accentColor: '#6366f1',
     badge: 'Party Hit',
-    preview_image_url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
+    preview_image_url: '/themes/bollywood.jpg',
   },
   {
     key: 'cover_story',
@@ -68,7 +68,7 @@ const CURATED_STYLES: StyleItem[] = [
     gradient: 'linear-gradient(135deg, #09090b, #18181b, #27272a)',
     accentColor: '#d4af37',
     badge: 'Top Look',
-    preview_image_url: 'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=400&q=80',
+    preview_image_url: '/themes/cover_story.jpg',
   },
   {
     key: 'glamour_art_deco',
@@ -78,7 +78,7 @@ const CURATED_STYLES: StyleItem[] = [
     gradient: 'linear-gradient(135deg, #451a03, #b45309, #fbbf24)',
     accentColor: '#f59e0b',
     badge: 'Luxury',
-    preview_image_url: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=400&q=80',
+    preview_image_url: '/themes/glamour_art_deco.jpg',
   },
   {
     key: 'sakura_rush',
@@ -88,7 +88,7 @@ const CURATED_STYLES: StyleItem[] = [
     gradient: 'linear-gradient(135deg, #831843, #db2777, #f472b6)',
     accentColor: '#f472b6',
     badge: 'Trending',
-    preview_image_url: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=80',
+    preview_image_url: '/themes/sakura_rush.jpg',
   },
   {
     key: 'timeless_paris',
@@ -98,7 +98,7 @@ const CURATED_STYLES: StyleItem[] = [
     gradient: 'linear-gradient(135deg, #1e1b4b, #3b82f6, #93c5fd)',
     accentColor: '#38bdf8',
     badge: 'Classic',
-    preview_image_url: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=400&q=80',
+    preview_image_url: '/themes/timeless_paris.jpg',
   },
   {
     key: 'cyberpunk',
@@ -108,7 +108,7 @@ const CURATED_STYLES: StyleItem[] = [
     gradient: 'linear-gradient(135deg, #0f172a, #581c87, #06b6d4)',
     accentColor: '#06b6d4',
     badge: 'Futuristic',
-    preview_image_url: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80',
+    preview_image_url: '/themes/cyberpunk.jpg',
   },
   {
     key: 'zootography_panda',
@@ -118,7 +118,7 @@ const CURATED_STYLES: StyleItem[] = [
     gradient: 'linear-gradient(135deg, #064e3b, #059669, #10b981)',
     accentColor: '#10b981',
     badge: 'Kids & Family',
-    preview_image_url: 'https://images.unsplash.com/photo-1527118732049-c88155f2107c?auto=format&fit=crop&w=400&q=80',
+    preview_image_url: '/themes/zootography_panda.jpg',
   },
 ];
 
@@ -279,6 +279,7 @@ export function AIStudioScreen() {
           const customMapped: StyleItem[] = customList.map((s: any) => {
             const key = s.style_key || s.id;
             const curated = CURATED_STYLES.find((c) => c.key === key);
+            const hasCustomPreview = s.preview_image_url && !String(s.preview_image_url).includes('images.unsplash.com');
             return {
               key,
               name: s.name || curated?.name || 'Custom Theme',
@@ -287,7 +288,7 @@ export function AIStudioScreen() {
               gradient: curated?.gradient || 'linear-gradient(135deg, #4c1d95, #6d28d9, #9333ea)',
               accentColor: curated?.accentColor || '#a855f7',
               badge: curated?.badge || 'Event Exclusive',
-              preview_image_url: s.preview_image_url || curated?.preview_image_url || 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=400&q=80',
+              preview_image_url: hasCustomPreview ? s.preview_image_url : (curated?.preview_image_url || '/themes/royal_india.jpg'),
             };
           });
 

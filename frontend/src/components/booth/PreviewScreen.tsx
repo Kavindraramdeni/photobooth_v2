@@ -530,7 +530,7 @@ export function PreviewScreen() {
                 eventName={eventName}
                 template={{
                   layout: {
-                    footerText: branding?.footerText,
+                    footerText: (branding?.templateNames as string) || (branding?.footerText as string),
                     logoUrl: branding?.logoUrl,
                     borderColor: branding?.secondaryColor,
                   },

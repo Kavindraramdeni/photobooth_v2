@@ -3,6 +3,7 @@ const multer = require('multer');
 const router = express.Router();
 
 const { generateAIImage, applyAIFilter, AI_STYLES } = require('../services/ai');
+const { applyBrandingOverlay } = require('../services/imageProcessor');
 const { uploadToStorage } = require('../services/storage');
 const { dispatchCloudAutoSync } = require('../services/cloudSync');
 const { generateQRDataURL, buildGalleryUrl, generateUniqueShortCode } = require('../services/sharing');
@@ -391,16 +392,26 @@ router.post('/generate', uploadFlexibleAI, requireBoothSession, async (req, res)
       resolvedEventId = isUUID ? eventId : '00000000-0000-0000-0000-000000000001';
     }
 
+    // Apply custom event branding / frame overlay automatically if configured
+    let finalBuffer = result.buffer;
+    if (loadedEvent?.branding && finalBuffer) {
+      try {
+        finalBuffer = await applyBrandingOverlay(finalBuffer, loadedEvent.branding);
+      } catch (brandErr) {
+        console.warn('[AI Generate] Branding overlay skipped:', brandErr.message);
+      }
+    }
+
     // Upload AI image to storage
     const aiId = uuidv4();
     const storageKey = `events/${resolvedEventId || 'unknown'}/ai/${aiId}.jpg`;
     let aiUrl = null;
     try {
-      aiUrl = await uploadToStorage(result.buffer, storageKey, 'image/jpeg');
+      aiUrl = await uploadToStorage(finalBuffer, storageKey, 'image/jpeg');
     } catch (storageErr) {
       console.warn('[AI Generate] Storage upload warning:', storageErr.message);
       // Fallback data URL if storage fails
-      aiUrl = `data:image/jpeg;base64,${result.buffer.toString('base64')}`;
+      aiUrl = `data:image/jpeg;base64,${finalBuffer.toString('base64')}`;
     }
 
     let shortCode = Math.random().toString(36).substring(2, 8);
