@@ -24,11 +24,21 @@ async function requireBoothSession(req, res, next) {
     }
 
     const targetEventId = req.body?.eventId || req.params?.id || req.params?.eventId || req.query?.eventId;
-    const isDemoEvent = targetEventId === '00000000-0000-0000-0000-000000000001' || targetEventId === 'snapbooth-demo' || targetEventId === 'demo';
+    const DEMO_EVENT_IDS = new Set([
+      '00000000-0000-0000-0000-000000000001',
+      '0091f65a-8200-479c-af49-b902da2dffc9',
+      'c6126edb-3bec-4b35-bf10-a4a308932c14',
+      'snapbooth-demo',
+      'demo',
+    ]);
+    const isDemoEvent = DEMO_EVENT_IDS.has(targetEventId);
 
     if (isDemoEvent || token === 'demo-booth-token' || (token && String(token).startsWith('demo-'))) {
-      req.boothSession = { role: 'booth', eventId: '00000000-0000-0000-0000-000000000001' };
-      req.sessionEventId = '00000000-0000-0000-0000-000000000001';
+      const demoId = (targetEventId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetEventId))
+        ? targetEventId
+        : '00000000-0000-0000-0000-000000000001';
+      req.boothSession = { role: 'booth', eventId: demoId };
+      req.sessionEventId = demoId;
       return next();
     }
 
